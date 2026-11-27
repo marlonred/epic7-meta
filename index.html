@@ -227,7 +227,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
   <!-- Como usar -->
   <section id="tab-help" hidden>
     <div class="howto">
-      <h2 style="margin-top:0">Pelo print, aqui no app</h2>
+      <h2 style="margin-top:0">Pelo print</h2>
       <ol>
         <li>No jogo, toque na torre inimiga para abrir os dois times de defesa e tire um print.</li>
         <li>Copie o print e cole aqui com <span class="kbd">Ctrl</span> + <span class="kbd">V</span> (no celular, use “Escolher imagem”).</li>
@@ -235,8 +235,6 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
         <li>Os três primeiros toques vão para o Time 1 e os três seguintes para o Time 2. Se o app errar, toque no espaço e escolha entre os candidatos ou busque pelo nome.</li>
         <li>Embaixo aparecem os times de ataque que mais vencem cada defesa e a melhor dupla de times para a torre inteira, sem repetir heróis.</li>
       </ol>
-      <h2>Pelo print, conversando com o Claude</h2>
-      <p>Você também pode mandar o print direto para o Claude no app Claude (pasta <code>epic7-meta</code>). Ele reconhece os seis heróis, consulta estes mesmos dados e responde com os counters e a dupla de ataque.</p>
       <h2>De onde vêm os números</h2>
       <p>Batalhas reais das guildas do Top 50 da Guerra de Guildas, compiladas pelo <a href="https://e7gw.xyz" target="_blank" rel="noopener">E7GW</a>. A taxa de vitória é a dos atacantes; “segura” é quanto a defesa resiste. O antigo <a href="https://fribbels.github.io/e7/gw-meta.html" target="_blank" rel="noopener">GW Meta Tracker do Fribbels</a> fazia o mesmo, mas parou de ser atualizado. Times com poucas batalhas pesam menos na ordem das sugestões.</p>
     </div>
@@ -567,7 +565,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
   }
   addEventListener('resize', drawMarks);
 
-  // ?d=slug,slug,slug&d2=... permite abrir direto uma defesa (usado pelo Claude e para compartilhar)
+  // ?d=slug,slug,slug&d2=... permite abrir direto uma defesa (para compartilhar)
   const qs = new URLSearchParams(location.search);
   [['d', 0], ['d2', 1]].forEach(([k, t]) => { const v = qs.get(k); if (v) v.split(',').slice(0, 3).forEach((h, i) => { if (H[h]) slots[t * 3 + i] = { slug: h }; }); });
 
