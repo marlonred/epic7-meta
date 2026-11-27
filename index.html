@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Epic 7 GvG Meta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Visual: noite índigo + dourado envelhecido, como as molduras da interface do Epic 7.
+   As cores de elemento (fogo, gelo, terra, luz, trevas) só aparecem como informação, no aro dos retratos. */
+:root {
+  --night: #141a2e;
+  --night-2: #1c2440;
+  --night-3: #26304f;
+  --line: #3a4466;
+  --gold: #c9a55c;
+  --gold-hi: #ecd29a;
+  --ivory: #ece3cf;
+  --muted: #9aa3bd;
+  --win: #6fcf97;
+  --loss: #e86f6f;
+  --fire: #e0654f; --ice: #5aa6e8; --earth: #7cc46a; --light: #f0d36a; --dark: #b06ce0;
+  --display: "Marcellus", Georgia, serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: radial-gradient(1200px 600px at 70% -10%, #2a3560 0%, transparent 60%), var(--night); color: var(--ivory); font: 15px/1.5 var(--body); min-height: 100vh; }
+a { color: var(--gold-hi); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; text-wrap: balance; }
+
+header.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding-block: 16px 0; }
+.brand h1 { font-size: 30px; letter-spacing: .02em; color: var(--gold-hi); }
+.brand p { margin: 0; color: var(--muted); font-size: 13px; }
+.stamp { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; }
+.stamp b { color: var(--ivory); font-weight: 600; }
+nav.tabs { flex-basis: 100%; display: flex; gap: 2px; overflow-x: auto; }
+nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 12px 14px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--gold-hi); border-color: var(--gold); }
+main { padding-block: 22px 60px; }
+[hidden] { display: none !important; }
+
+/* O print: o centro do app */
+.scan { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
+@media (max-width: 880px) { .scan { grid-template-columns: 1fr; } }
+.drop { position: relative; border: 1px solid var(--gold); border-radius: 6px; background: linear-gradient(180deg, var(--night-2), var(--night)); box-shadow: inset 0 0 0 4px var(--night), inset 0 0 0 5px rgba(201,165,92,.35); min-height: 320px; display: grid; place-items: center; overflow: hidden; }
+.drop.over { border-color: var(--gold-hi); background: var(--night-3); }
+.drop-empty { text-align: center; padding: 40px 24px; max-width: 440px; }
+.drop-empty h2 { font-size: 26px; color: var(--gold-hi); margin-bottom: 8px; }
+.drop-empty p { color: var(--muted); margin: 0 0 18px; }
+.kbd { display: inline-block; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; font-size: 13px; color: var(--ivory); }
+.btn { background: var(--gold); color: #1a1408; border: 0; border-radius: 4px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
+.btn:hover { background: var(--gold-hi); }
+.btn.ghost { background: transparent; color: var(--ivory); border: 1px solid var(--line); font-weight: 600; }
+.btn.ghost:hover { border-color: var(--gold); }
+.btn.small { padding: 6px 10px; font-size: 13px; }
+.shot { position: relative; width: 100%; line-height: 0; cursor: crosshair; touch-action: none; user-select: none; }
+.shot canvas { width: 100%; height: auto; display: block; }
+.mark { position: absolute; border: 2px solid var(--gold-hi); border-radius: 50%; box-shadow: 0 0 0 2px rgba(0,0,0,.6); pointer-events: none; }
+.mark span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: rgba(10,14,28,.92); border: 1px solid var(--gold); border-radius: 3px; padding: 2px 6px; font: 600 11px/1.3 var(--body); white-space: nowrap; color: var(--ivory); }
+.mark.t2 { border-color: #9fd0ff; }
+.box { position: absolute; border: 2px dashed var(--gold-hi); pointer-events: none; }
+.shot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--night-2); line-height: 1.4; font-size: 13px; color: var(--muted); width: 100%; }
+.shot-bar .grow { flex: 1; min-width: 200px; }
+.shot-bar input[type=range] { width: 120px; accent-color: var(--gold); }
+.drop-full { display: block; width: 100%; }
+
+/* Times inimigos */
+.side h2 { font-size: 20px; margin-bottom: 4px; }
+.side > p { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.team { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px 12px; margin-bottom: 12px; background: var(--night-2); }
+.team.active { border-color: var(--gold); }
+.team-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.team-head h3 { font-size: 16px; color: var(--gold-hi); }
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.slot { background: var(--night); border: 1px dashed var(--line); border-radius: 6px; padding: 6px 4px; text-align: center; cursor: pointer; min-height: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; line-height: 1.2; }
+.slot.filled { border-style: solid; }
+.slot.next { border-color: var(--gold); }
+.slot .ph { color: var(--muted); margin-top: 22px; }
+.por { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--line); background: var(--night-3); flex: none; }
+.por.fire { border-color: var(--fire); } .por.ice { border-color: var(--ice); } .por.earth { border-color: var(--earth); } .por.light { border-color: var(--light); } .por.dark { border-color: var(--dark); }
+.por.s { width: 40px; height: 40px; }
+.por.xs { width: 30px; height: 30px; border-width: 1.5px; }
+.conf { color: var(--muted); font-size: 11px; }
+.conf.low { color: var(--loss); }
+
+/* Escolha de herói */
+dialog { background: var(--night-2); color: var(--ivory); border: 1px solid var(--gold); border-radius: 8px; width: min(560px, 94vw); padding: 0; }
+dialog::backdrop { background: rgba(5,8,18,.7); }
+.dlg-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+.dlg-head h3 { font-size: 18px; margin-bottom: 10px; }
+.dlg-body { padding: 12px 16px; max-height: 60vh; overflow: auto; }
+.dlg-foot { padding: 10px 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+input[type=search] { width: 100%; background: var(--night); border: 1px solid var(--line); color: var(--ivory); border-radius: 4px; padding: 9px 11px; font: inherit; }
+input[type=search]:focus { border-color: var(--gold); outline: none; }
+.cands { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.pick { background: none; border: 1px solid transparent; border-radius: 6px; padding: 6px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; line-height: 1.2; text-align: center; }
+.pick:hover, .pick:focus-visible { border-color: var(--gold); background: var(--night-3); }
+.pick .pct { color: var(--gold-hi); font-weight: 600; }
+.sub { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+
+/* Resultados */
+.results { margin-top: 28px; display: grid; gap: 28px; }
+.res h2 { font-size: 24px; color: var(--gold-hi); }
+.res-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; }
+.trio { display: inline-flex; gap: 4px; }
+.facts { color: var(--muted); font-size: 13px; }
+.facts b { color: var(--ivory); font-weight: 600; }
+.notice { border-left: 3px solid var(--gold); background: var(--night-2); padding: 10px 14px; border-radius: 0 6px 6px 0; color: var(--ivory); font-size: 14px; margin: 0 0 12px; }
+.notice.warn { border-color: var(--loss); }
+table.ct { width: 100%; border-collapse: collapse; }
+table.ct th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12.5px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.ct td { padding: 8px; border-bottom: 1px solid rgba(58,68,102,.5); vertical-align: middle; }
+table.ct tr.best td { background: rgba(201,165,92,.08); }
+.names { font-size: 13px; color: var(--ivory); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wr { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.bar { width: 90px; height: 6px; background: var(--night-3); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--win); }
+.wr b { font-weight: 700; min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; }
+.miss { color: var(--loss); font-size: 12px; }
+@media (max-width: 640px) { .hide-sm { display: none; } .bar { width: 50px; } .names { font-size: 12px; } }
+.pairs { display: grid; gap: 10px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--line); background: var(--night-2); border-radius: 6px; padding: 10px 12px; }
+.pair.first { border-color: var(--gold); }
+@media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+.pair .lbl { font-size: 12px; color: var(--muted); }
+.similar { display: grid; gap: 6px; }
+.sim { display: flex; align-items: center; gap: 12px; background: none; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; text-align: left; cursor: pointer; }
+.sim:hover { border-color: var(--gold); }
+
+/* Lista de defesas */
+.deflist { display: grid; gap: 8px; }
+.defrow { display: grid; grid-template-columns: 34px auto 1fr auto; gap: 14px; align-items: center; border: 1px solid var(--line); background: var(--night-2); border-radius: 6px; padding: 8px 12px; cursor: pointer; text-align: left; }
+.defrow:hover { border-color: var(--gold); }
+.defrow .rk { font-family: var(--display); color: var(--gold); font-size: 18px; text-align: center; }
+@media (max-width: 640px) { .defrow { grid-template-columns: 28px 1fr auto; } .defrow .names { display: none; } }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.toolbar input[type=search] { max-width: 340px; }
+.howto { max-width: 70ch; color: var(--ivory); }
+.howto h2 { font-size: 22px; color: var(--gold-hi); margin: 24px 0 8px; }
+.howto li { margin-bottom: 6px; }
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; padding-block: 18px 30px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--night-3); border: 1px solid var(--line); border-radius: 20px; padding: 2px 8px 2px 2px; font-size: 12.5px; cursor: pointer; }
+.chip:hover { border-color: var(--loss); }
+@media (prefers-reduced-motion: no-preference) { .mark { animation: pop .25s ease-out; } @keyframes pop { from { transform: scale(1.4); opacity: 0; } } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Epic 7 GvG Meta</h1>
+      <p>Mande o print da defesa inimiga e veja quais times vencem ela na Guerra de Guildas.</p>
+    </div>
+    <div class="stamp" id="stamp"></div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="counter">Contra-atacar</button>
+      <button role="tab" aria-selected="false" data-tab="meta">Defesas do meta</button>
+      <button role="tab" aria-selected="false" data-tab="roster">Meus heróis</button>
+      <button role="tab" aria-selected="false" data-tab="help">Como usar</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Contra-atacar -->
+  <section id="tab-counter">
+    <div class="scan">
+      <div>
+        <div class="drop" id="drop">
+          <div class="drop-empty" id="dropEmpty">
+            <h2>Cole o print da defesa inimiga</h2>
+            <p>Pressione <span class="kbd">Ctrl</span> + <span class="kbd">V</span> com o print copiado, arraste a imagem para cá ou escolha o arquivo. Depois toque no rosto de cada herói inimigo e o app reconhece quem é.</p>
+            <button class="btn" id="pickFile">Escolher imagem</button>
+            <input type="file" id="file" accept="image/*" hidden>
+          </div>
+          <div class="drop-full" id="dropFull" hidden>
+            <div class="shot" id="shot"><canvas id="cv"></canvas></div>
+            <div class="shot-bar">
+              <span class="grow" id="shotHint">Toque no rosto de cada herói inimigo. No primeiro, arraste um quadrado em volta do retrato para o app saber o tamanho.</span>
+              <label>Tamanho <input type="range" id="size" min="20" max="400" value="90"></label>
+              <button class="btn ghost small" id="undo">Desfazer</button>
+              <button class="btn ghost small" id="newShot">Outro print</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <aside class="side">
+        <h2>Defesa inimiga</h2>
+        <p>Cada torre da GvG tem dois times. Toque num espaço para trocar o herói ou escolher pelo nome.</p>
+        <div id="teams"></div>
+        <button class="btn ghost small" id="clearAll">Limpar tudo</button>
+      </aside>
+    </div>
+    <div class="results" id="results"></div>
+  </section>
+
+  <!-- Defesas do meta -->
+  <section id="tab-meta" hidden>
+    <div class="toolbar">
+      <input type="search" id="defSearch" placeholder="Filtrar por herói (ex.: Frieren)">
+      <label class="facts"><input type="checkbox" id="showAll"> Mostrar também as outras defesas observadas</label>
+    </div>
+    <div class="deflist" id="deflist"></div>
+  </section>
+
+  <!-- Meus heróis -->
+  <section id="tab-roster" hidden>
+    <div class="howto">
+      <h2 style="margin-top:0">Heróis que você não tem</h2>
+      <p>Marque aqui os heróis que você não tem ou que não estão montados. Os times de ataque com eles ficam de fora das sugestões. Fica salvo neste navegador.</p>
+    </div>
+    <div class="toolbar"><button class="btn small" id="addMissing">Adicionar herói</button><button class="btn ghost small" id="clearMissing">Limpar lista</button></div>
+    <div class="chips" id="missing"></div>
+  </section>
+
+  <!-- Como usar -->
+  <section id="tab-help" hidden>
+    <div class="howto">
+      <h2 style="margin-top:0">Pelo print, aqui no app</h2>
+      <ol>
+        <li>No jogo, toque na torre inimiga para abrir os dois times de defesa e tire um print.</li>
+        <li>Copie o print e cole aqui com <span class="kbd">Ctrl</span> + <span class="kbd">V</span> (no celular, use “Escolher imagem”).</li>
+        <li>No primeiro herói, arraste um quadrado em volta do retrato. Nos outros, basta tocar no rosto: o app usa o mesmo tamanho.</li>
+        <li>Os três primeiros toques vão para o Time 1 e os três seguintes para o Time 2. Se o app errar, toque no espaço e escolha entre os candidatos ou busque pelo nome.</li>
+        <li>Embaixo aparecem os times de ataque que mais vencem cada defesa e a melhor dupla de times para a torre inteira, sem repetir heróis.</li>
+      </ol>
+      <h2>Pelo print, conversando com o Claude</h2>
+      <p>Você também pode mandar o print direto para o Claude no app Claude (pasta <code>epic7-meta</code>). Ele reconhece os seis heróis, consulta estes mesmos dados e responde com os counters e a dupla de ataque.</p>
+      <h2>De onde vêm os números</h2>
+      <p>Batalhas reais das guildas do Top 50 da Guerra de Guildas, compiladas pelo <a href="https://e7gw.xyz" target="_blank" rel="noopener">E7GW</a>. A taxa de vitória é a dos atacantes; “segura” é quanto a defesa resiste. O antigo <a href="https://fribbels.github.io/e7/gw-meta.html" target="_blank" rel="noopener">GW Meta Tracker do Fribbels</a> fazia o mesmo, mas parou de ser atualizado. Times com poucas batalhas pesam menos na ordem das sugestões.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Fan app sem fins comerciais. Dados: <a href="https://e7gw.xyz" target="_blank" rel="noopener">E7GW</a>. Imagens © Smilegate.</div></footer>
+
+<dialog id="dlg">
+  <div class="dlg-head"><h3 id="dlgTitle">Escolher herói</h3><input type="search" id="dlgSearch" placeholder="Buscar pelo nome"></div>
+  <div class="dlg-body"><div id="dlgCands"></div><div class="pick-grid" id="dlgGrid"></div></div>
+  <div class="dlg-foot"><button class="btn ghost small" id="dlgClear">Esvaziar espaço</button><button class="btn ghost small" id="dlgClose">Fechar</button></div>
+</dialog>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.E7_DATA;
+  const H = D.heroes;
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const img = (slug) => `img/heroes/${slug}.png`;
+  const name = (slug) => (H[slug] && H[slug].n) || slug;
+  const por = (slug, cls = '') => `<img class="por ${cls} ${(H[slug] || {}).el || ''}" src="${img(slug)}" alt="${esc(name(slug))}" title="${esc(name(slug))}" loading="lazy">`;
+  const fmt = (n) => n.toLocaleString('pt-BR');
+  const pct = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  const key = (arr) => [...arr].sort().join('|');
+  const DEF = new Map(D.defenses.map(d => [key(d.h), d]));
+  const heroList = Object.keys(H).sort((a, b) => name(a).localeCompare(name(b)));
+
+  // ---------- estado ----------
+  const store = { get(k, v) { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } }, set(k, v) { localStorage.setItem(k, JSON.stringify(v)); } };
+  let missing = new Set(store.get('e7-missing', []));
+  // 6 espaços: 0-2 Time 1, 3-5 Time 2. Cada um: {slug, cands:[{slug,score}], mark:{x,y,s}} ou null
+  let slots = Array(6).fill(null);
+
+  $('#stamp').innerHTML = `Relatório do Top 50: <b>${esc(D.source.report || '—')}</b><br>Atualizado em ${new Date(D.generated).toLocaleDateString('pt-BR')}`;
+
+  // ---------- abas ----------
+  document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  function showTab(t) {
+    document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+    document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + t);
+  }
+
+  // ---------- times inimigos ----------
+  function nextEmpty() { return slots.findIndex(s => !s || !s.slug); }
+  function renderTeams() {
+    const n = nextEmpty();
+    $('#teams').innerHTML = [0, 1].map(t => `
+      <div class="team ${n >= t * 3 && n < t * 3 + 3 ? 'active' : ''}">
+        <div class="team-head"><h3>Time ${t + 1}</h3>${slots.slice(t * 3, t * 3 + 3).some(Boolean) ? `<button class="btn ghost small" data-clear="${t}">Limpar</button>` : ''}</div>
+        <div class="slots">${[0, 1, 2].map(i => {
+          const k = t * 3 + i, s = slots[k];
+          if (!s || !s.slug) return `<button class="slot ${k === n ? 'next' : ''}" data-slot="${k}"><span class="ph">${k === n ? 'Próximo' : 'Vazio'}</span></button>`;
+          const top = s.cands && s.cands[0];
+          const low = s.cands && s.cands.length > 1 && (s.cands[0].score - s.cands[1].score < 0.03 || s.cands[0].score < 0.6);
+          return `<button class="slot filled" data-slot="${k}">${por(s.slug, 's')}<span>${esc(name(s.slug))}</span>${top ? `<span class="conf ${low ? 'low' : ''}">${low ? 'Confira' : 'Reconhecido'}</span>` : ''}</button>`;
+        }).join('')}</div>
+      </div>`).join('');
+    drawMarks();
+    renderResults();
+  }
+  $('#teams').addEventListener('click', e => {
+    const c = e.target.closest('[data-clear]');
+    if (c) { const t = +c.dataset.clear; for (let i = 0; i < 3; i++) slots[t * 3 + i] = null; renderTeams(); return; }
+    const s = e.target.closest('[data-slot]');
+    if (s) openPicker(+s.dataset.slot);
+  });
+  $('#clearAll').addEventListener('click', () => { slots = Array(6).fill(null); renderTeams(); });
+
+  // ---------- escolha de herói ----------
+  const dlg = $('#dlg');
+  let pickCb = null;
+  function openPicker(slotIdx, opts = {}) {
+    const s = slotIdx != null ? slots[slotIdx] : null;
+    $('#dlgTitle').textContent = opts.title || `Time ${Math.floor(slotIdx / 3) + 1}, herói ${slotIdx % 3 + 1}`;
+    $('#dlgClear').hidden = slotIdx == null;
+    const cands = s && s.cands ? s.cands.slice(0, 6) : [];
+    $('#dlgCands').innerHTML = cands.length ? `<p class="sub">Mais parecidos com o print</p><div class="cands">${cands.map(c => `<button class="pick" data-pick="${c.slug}">${por(c.slug)}<span>${esc(name(c.slug))}</span><span class="pct">${Math.round(Math.max(0, c.score) * 100)}%</span></button>`).join('')}</div><p class="sub">Todos os heróis</p>` : '';
+    $('#dlgSearch').value = '';
+    fillGrid('');
+    pickCb = (slug) => {
+      if (opts.onPick) opts.onPick(slug);
+      else { slots[slotIdx] = Object.assign({}, slots[slotIdx] || {}, { slug }); renderTeams(); }
+      dlg.close();
+    };
+    $('#dlgClear').onclick = () => { slots[slotIdx] = null; renderTeams(); dlg.close(); };
+    dlg.showModal();
+    if (!matchMedia('(pointer: coarse)').matches) $('#dlgSearch').focus();
+  }
+  function fillGrid(q) {
+    q = q.trim().toLowerCase();
+    const list = heroList.filter(s => !q || name(s).toLowerCase().includes(q) || s.includes(q)).slice(0, 120);
+    $('#dlgGrid').innerHTML = list.map(s => `<button class="pick" data-pick="${s}">${por(s, 's')}<span>${esc(name(s))}</span></button>`).join('') || '<p class="sub">Nenhum herói com esse nome.</p>';
+  }
+  $('#dlgSearch').addEventListener('input', e => fillGrid(e.target.value));
+  $('#dlgSearch').addEventListener('keydown', e => { if (e.key === 'Enter') { const f = $('#dlgGrid [data-pick]'); if (f) pickCb(f.dataset.pick); } });
+  dlg.addEventListener('click', e => { const p = e.target.closest('[data-pick]'); if (p) pickCb(p.dataset.pick); else if (e.target === dlg) dlg.close(); });
+  $('#dlgClose').addEventListener('click', () => dlg.close());
+
+  // ---------- resultados ----------
+  function lb(w, b) { // limite inferior de Wilson (90%): times com poucas batalhas pesam menos
+    if (!b) return 0; const z = 1.645, p = w / b;
+    return (p + z * z / (2 * b) - z * Math.sqrt((p * (1 - p) + z * z / (4 * b)) / b)) / (1 + z * z / b);
+  }
+  function countersFor(team) {
+    const d = DEF.get(key(team));
+    if (d) return { exact: d, list: d.c.map(c => ({ ...c, lb: lb(c.w, c.b) })) };
+    // sem a defesa exata: junta os ataques que venceram defesas com 2 dos 3 heróis
+    const similar = D.defenses.filter(x => x.h.filter(h => team.includes(h)).length === 2).sort((a, b) => b.b - a.b);
+    const agg = new Map();
+    similar.forEach(x => (x.c || []).forEach(c => {
+      const k = key(c.h); const a = agg.get(k) || { h: c.h, b: 0, w: 0 };
+      a.b += c.b; a.w += c.w; agg.set(k, a);
+    }));
+    const list = [...agg.values()].map(c => ({ ...c, wr: 100 * c.w / c.b, lb: lb(c.w, c.b) }));
+    return { exact: null, similar, list };
+  }
+  function usable(c) { return !c.h.some(h => missing.has(h)); }
+  function teamTable(list, max = 10) {
+    const rows = list.slice().sort((a, b) => b.lb - a.lb).slice(0, max);
+    if (!rows.length) return '<p class="notice warn">Nenhum time de ataque registrado contra esta defesa.</p>';
+    return `<table class="ct"><thead><tr><th>Time de ataque</th><th class="num hide-sm">Batalhas</th><th class="num">Vitórias</th></tr></thead><tbody>${rows.map((c, i) => {
+      const lack = c.h.filter(h => missing.has(h));
+      return `<tr class="${i === 0 && !lack.length ? 'best' : ''}"><td><div style="display:flex;align-items:center;gap:10px"><span class="trio">${c.h.map(h => por(h, 's')).join('')}</span><span class="names hide-sm">${c.h.map(name).map(esc).join(' / ')}${lack.length ? `<br><span class="miss">Você não tem: ${lack.map(name).map(esc).join(', ')}</span>` : ''}</span></div></td><td class="num hide-sm">${fmt(c.b)}</td><td><div class="wr"><span class="bar"><i style="width:${c.wr}%"></i></span><b>${pct(c.wr)}</b></div></td></tr>`;
+    }).join('')}</tbody></table>`;
+  }
+  function renderResults() {
+    const teams = [0, 1].map(t => slots.slice(t * 3, t * 3 + 3).map(s => s && s.slug).filter(Boolean));
+    const out = [];
+    const res = teams.map(t => t.length === 3 ? countersFor(t) : null);
+    res.forEach((r, i) => {
+      if (!r) return;
+      const t = teams[i];
+      let head = `<div class="res-head"><h2>Contra o Time ${i + 1}</h2><span class="trio">${t.map(h => por(h, 's')).join('')}</span>`;
+      let body = '';
+      if (r.exact) {
+        const d = r.exact;
+        head += `<span class="facts">${d.top ? `<b>#${d.rank}</b> defesa mais usada · segura <b>${pct(d.hold)}</b> · ` : ''}<b>${fmt(d.b)}</b> batalhas · <a href="${esc(d.url)}" target="_blank" rel="noopener">ver no E7GW</a></span>`;
+        if (d.trap) body += `<p class="notice warn">Atenção: o E7GW marca esta defesa como armadilha (${esc(d.trap)}).</p>`;
+      } else {
+        body += `<p class="notice">Essa defesa exata não está nos dados. Abaixo, os ataques que venceram defesas parecidas (com 2 destes 3 heróis).</p>`;
+        if (r.similar.length) body += `<div class="similar" style="margin-bottom:14px">${r.similar.slice(0, 4).map(x => `<button class="sim" data-load="${x.h.join(',')}" data-team="${i}"><span class="trio">${x.h.map(h => por(h, 'xs')).join('')}</span><span class="names">${x.h.map(name).map(esc).join(' / ')}</span><span class="facts" style="margin-left:auto">${fmt(x.b)} batalhas</span></button>`).join('')}</div>`;
+      }
+      const all = r.list, ok = all.filter(usable);
+      body += teamTable(missing.size ? ok.concat(all.filter(c => !usable(c))).slice(0, ok.length + 2) : all);
+      out.push(`<section class="res">${head}</div>${body}</section>`);
+    });
+    if (res[0] && res[1]) out.unshift(pairSection(res[0].list.filter(usable), res[1].list.filter(usable)));
+    if (!out.length && slots.some(Boolean)) out.push('<p class="notice">Complete os três heróis de um time para ver os counters.</p>');
+    $('#results').innerHTML = out.join('');
+  }
+  function pairSection(a, b) {
+    const pairs = [];
+    a.forEach(x => b.forEach(y => { if (!x.h.some(h => y.h.includes(h))) pairs.push({ x, y, s: x.lb * y.lb }); }));
+    pairs.sort((p, q) => q.s - p.s);
+    const top = pairs.slice(0, 3);
+    const side = (c, n) => `<div><div class="lbl">Contra o Time ${n}</div><div style="display:flex;align-items:center;gap:8px"><span class="trio">${c.h.map(h => por(h, 's')).join('')}</span><span class="facts"><b>${pct(c.wr)}</b><br>${fmt(c.b)} bat.</span></div></div>`;
+    return `<section class="res"><div class="res-head"><h2>Melhor ataque para a torre inteira</h2><span class="facts">Dois times sem heróis repetidos</span></div>${top.length ? `<div class="pairs">${top.map((p, i) => `<div class="pair ${i ? '' : 'first'}">${side(p.x, 1)}${side(p.y, 2)}<div class="facts" style="text-align:right">Chance de vencer as duas<br><b style="font-size:16px">${pct(100 * p.x.wr / 100 * p.y.wr / 100)}</b></div></div>`).join('')}</div>` : '<p class="notice warn">Não há dupla sem heróis repetidos nos dados. Veja os times separados abaixo.</p>'}</section>`;
+  }
+  $('#results').addEventListener('click', e => {
+    const b = e.target.closest('[data-load]');
+    if (!b) return;
+    const t = +b.dataset.team, hs = b.dataset.load.split(',');
+    hs.forEach((h, i) => slots[t * 3 + i] = { slug: h });
+    renderTeams();
+  });
+
+  // ---------- defesas do meta ----------
+  function renderDefs() {
+    const q = $('#defSearch').value.trim().toLowerCase();
+    const all = $('#showAll').checked;
+    const list = D.defenses.filter(d => (all || d.top) && (!q || d.h.some(h => name(h).toLowerCase().includes(q))));
+    $('#deflist').innerHTML = list.slice(0, 200).map((d, i) => {
+      const best = (d.c || []).slice().sort((a, b) => lb(b.w, b.b) - lb(a.w, a.b))[0];
+      return `<button class="defrow" data-def="${d.h.join(',')}"><span class="rk">${d.top ? d.rank : ''}</span><span class="trio">${d.h.map(h => por(h, 's')).join('')}</span><span class="names">${d.h.map(name).map(esc).join(' / ')}<br><span class="facts">${fmt(d.b)} batalhas${d.top ? ` · segura ${pct(d.hold)}` : ''}</span></span><span class="facts" style="text-align:right">${best ? `Melhor counter<br><span class="trio">${best.h.map(h => por(h, 'xs')).join('')}</span>` : ''}</span></button>`;
+    }).join('') || '<p class="notice">Nenhuma defesa com esse herói.</p>';
+  }
+  $('#defSearch').addEventListener('input', renderDefs);
+  $('#showAll').addEventListener('change', renderDefs);
+  $('#deflist').addEventListener('click', e => {
+    const b = e.target.closest('[data-def]'); if (!b) return;
+    const hs = b.dataset.def.split(',');
+    const t = slots.slice(0, 3).some(Boolean) && !slots.slice(3).some(Boolean) ? 1 : 0;
+    hs.forEach((h, i) => slots[t * 3 + i] = { slug: h });
+    showTab('counter'); renderTeams();
+    $('#results').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // ---------- meus heróis ----------
+  function renderMissing() {
+    $('#missing').innerHTML = [...missing].sort((a, b) => name(a).localeCompare(name(b))).map(h => `<button class="chip" data-rm="${h}" title="Remover">${por(h, 'xs')}${esc(name(h))} ✕</button>`).join('') || '<p class="sub">Nenhum herói marcado. Todos os times aparecem nas sugestões.</p>';
+  }
+  $('#addMissing').addEventListener('click', () => openPicker(null, { title: 'Herói que você não tem', onPick: (h) => { missing.add(h); store.set('e7-missing', [...missing]); renderMissing(); renderResults(); } }));
+  $('#clearMissing').addEventListener('click', () => { missing.clear(); store.set('e7-missing', []); renderMissing(); renderResults(); });
+  $('#missing').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; missing.delete(b.dataset.rm); store.set('e7-missing', [...missing]); renderMissing(); renderResults(); });
+
+  // ---------- reconhecimento pelo print ----------
+  // Duas etapas: uma grade 18×18 compara o recorte com todos os retratos; os 30 mais parecidos
+  // são comparados de novo numa grade 36×36 com mais deslocamentos e escalas.
+  const cv = $('#cv'), ctx = cv.getContext('2d', { willReadFrequently: true });
+  const shot = $('#shot');
+  let boxSize = null; // lado do retrato em pixels da imagem
+  const R = 0.40; // raio útil (fração do lado): ignora moldura, estrelas e nível nos cantos
+  let ICONS = null, iconsLoading = null;
+  const grids = {};
+  function grid(N) {
+    if (grids[N]) return grids[N];
+    const c = document.createElement('canvas'); c.width = c.height = N;
+    const circle = []; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (Math.hypot(x + .5 - N / 2, y + .5 - N / 2) <= R * N) circle.push(y * N + x);
+    return (grids[N] = { N, ctx: c.getContext('2d', { willReadFrequently: true }), circle });
+  }
+  function sample(src, sx, sy, sw, sh, N, useAlpha) {
+    const g = grid(N);
+    g.ctx.clearRect(0, 0, N, N);
+    if (sw == null) g.ctx.drawImage(src, 0, 0, N, N); else g.ctx.drawImage(src, sx, sy, sw, sh, 0, 0, N, N);
+    const px = g.ctx.getImageData(0, 0, N, N).data;
+    const v = new Float32Array(N * N * 3), m = new Uint8Array(N * N);
+    for (const i of g.circle) if (!useAlpha || px[i * 4 + 3] > 200) { m[i] = 1; v[i * 3] = px[i * 4]; v[i * 3 + 1] = px[i * 4 + 1]; v[i * 3 + 2] = px[i * 4 + 2]; }
+    return { v, m, N };
+  }
+  function loadIcons() {
+    if (iconsLoading) return iconsLoading;
+    $('#shotHint').textContent = 'Carregando os retratos dos heróis para comparar…';
+    iconsLoading = Promise.all(heroList.map(slug => new Promise(res => {
+      const im = new Image(); im.onload = () => res({ slug, im, f: { 18: sample(im, null, null, null, null, 18, true) } });
+      im.onerror = () => res(null); im.src = img(slug);
+    }))).then(list => { ICONS = list.filter(Boolean); hint(); return ICONS; });
+    return iconsLoading;
+  }
+  function similarity(a, b) { // correlação normalizada + proximidade de cor média
+    const circle = grid(a.N).circle;
+    let n = 0; const sa = [0, 0, 0], sb = [0, 0, 0];
+    for (const i of circle) if (a.m[i] && b.m[i]) { n++; for (let c = 0; c < 3; c++) { sa[c] += a.v[i * 3 + c]; sb[c] += b.v[i * 3 + c]; } }
+    if (n < circle.length / 4) return -1;
+    for (let c = 0; c < 3; c++) { sa[c] /= n; sb[c] /= n; }
+    let num = 0, da = 0, db = 0;
+    for (const i of circle) if (a.m[i] && b.m[i]) for (let c = 0; c < 3; c++) { const x = a.v[i * 3 + c] - sa[c], y = b.v[i * 3 + c] - sb[c]; num += x * y; da += x * x; db += y * y; }
+    const corr = num / Math.sqrt(da * db + 1e-6);
+    const colorDiff = (Math.abs(sa[0] - sb[0]) + Math.abs(sa[1] - sb[1]) + Math.abs(sa[2] - sb[2])) / (3 * 255);
+    return corr - 0.6 * colorDiff;
+  }
+  function scan(cx, cy, size, N, icons, scales, offs) {
+    const best = new Map();
+    for (const sc of scales) for (const ox of offs) for (const oy of offs) {
+      const s = size * sc, f = sample(cv, cx - s / 2 + ox * size, cy - s / 2 + oy * size, s, s, N, false);
+      for (const ic of icons) {
+        const fi = ic.f[N] || (ic.f[N] = sample(ic.im, null, null, null, null, N, true));
+        const v = similarity(f, fi); if (v > (best.get(ic.slug) ?? -9)) best.set(ic.slug, v);
+      }
+    }
+    return [...best].map(([slug, score]) => ({ slug, score })).sort((a, b) => b.score - a.score);
+  }
+  function recognize(cx, cy, size) {
+    const first = scan(cx, cy, size, 18, ICONS, [0.88, 1, 1.12], [-0.14, -0.07, 0, 0.07, 0.14]).slice(0, 30);
+    const keep = new Set(first.map(c => c.slug));
+    return scan(cx, cy, size, 36, ICONS.filter(ic => keep.has(ic.slug)), [0.86, 0.93, 1, 1.07, 1.14], [-0.15, -0.1, -0.05, 0, 0.05, 0.1, 0.15]).slice(0, 8);
+  }
+
+  function setImage(blob) {
+    const im = new Image();
+    im.onload = () => {
+      cv.width = im.naturalWidth; cv.height = im.naturalHeight; ctx.drawImage(im, 0, 0);
+      $('#dropEmpty').hidden = true; $('#dropFull').hidden = false;
+      boxSize = null; $('#size').max = Math.round(Math.min(cv.width, cv.height) / 2); $('#size').value = Math.round(Math.min(cv.width, cv.height) * 0.12);
+      slots = slots.map(s => s && s.mark ? null : s);
+      renderTeams(); loadIcons(); hint();
+      URL.revokeObjectURL(im.src);
+    };
+    im.src = URL.createObjectURL(blob);
+  }
+  function hint() {
+    if (!ICONS) return;
+    const n = nextEmpty();
+    $('#shotHint').textContent = n < 0 ? 'Os seis heróis estão marcados. Veja os counters abaixo.' : boxSize ? `Toque no rosto do herói ${n % 3 + 1} do Time ${Math.floor(n / 3) + 1}.` : 'Arraste um quadrado em volta do retrato do primeiro herói inimigo (ou só toque no rosto e ajuste o tamanho).';
+  }
+  $('#pickFile').addEventListener('click', () => $('#file').click());
+  $('#file').addEventListener('change', e => { if (e.target.files[0]) setImage(e.target.files[0]); e.target.value = ''; });
+  $('#newShot').addEventListener('click', () => $('#file').click());
+  document.addEventListener('paste', e => {
+    const it = [...(e.clipboardData || {}).items || []].find(i => i.type.startsWith('image/'));
+    if (it) { e.preventDefault(); showTab('counter'); setImage(it.getAsFile()); }
+  });
+  const drop = $('#drop');
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => { const f = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (f) setImage(f); });
+  $('#size').addEventListener('input', e => { boxSize = +e.target.value; });
+
+  // toque = marca no centro; arrastar = define o tamanho do retrato
+  let down = null, boxEl = null;
+  const toImg = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height, k: r.width / cv.width }; };
+  shot.addEventListener('pointerdown', e => { if (!cv.width) return; try { shot.setPointerCapture(e.pointerId); } catch {} down = toImg(e); });
+  shot.addEventListener('pointermove', e => {
+    if (!down) return; const p = toImg(e); const s = Math.max(Math.abs(p.x - down.x), Math.abs(p.y - down.y));
+    if (s * p.k < 8) return;
+    if (!boxEl) { boxEl = document.createElement('div'); boxEl.className = 'box'; shot.appendChild(boxEl); }
+    const x = Math.min(down.x, p.x), y = Math.min(down.y, p.y);
+    Object.assign(boxEl.style, { left: x * p.k + 'px', top: y * p.k + 'px', width: s * p.k + 'px', height: s * p.k + 'px' });
+  });
+  shot.addEventListener('pointerup', async e => {
+    if (!down) return; const p = toImg(e); const s = Math.max(Math.abs(p.x - down.x), Math.abs(p.y - down.y));
+    let cx = p.x, cy = p.y, size = boxSize || +$('#size').value;
+    if (s * p.k >= 8) { size = s; cx = Math.min(down.x, p.x) + s / 2; cy = Math.min(down.y, p.y) + s / 2; boxSize = Math.round(s); $('#size').value = boxSize; }
+    down = null; if (boxEl) { boxEl.remove(); boxEl = null; }
+    const n = nextEmpty(); if (n < 0) return;
+    if (!boxSize) boxSize = size;
+    slots[n] = { slug: null, mark: { x: cx, y: cy, s: size } };
+    drawMarks();
+    await loadIcons();
+    const cands = recognize(cx, cy, size);
+    slots[n] = { slug: cands[0].slug, cands, mark: { x: cx, y: cy, s: size } };
+    renderTeams(); hint();
+  });
+  $('#undo').addEventListener('click', () => { for (let i = 5; i >= 0; i--) if (slots[i] && slots[i].mark) { slots[i] = null; break; } renderTeams(); hint(); });
+  function drawMarks() {
+    shot.querySelectorAll('.mark').forEach(m => m.remove());
+    if (!cv.width) return;
+    const k = cv.getBoundingClientRect().width / cv.width || 1;
+    slots.forEach((s, i) => {
+      if (!s || !s.mark) return; const m = document.createElement('div');
+      m.className = 'mark' + (i >= 3 ? ' t2' : '');
+      Object.assign(m.style, { left: (s.mark.x - s.mark.s / 2) * k + 'px', top: (s.mark.y - s.mark.s / 2) * k + 'px', width: s.mark.s * k + 'px', height: s.mark.s * k + 'px' });
+      m.innerHTML = `<span>${i < 3 ? 'T1' : 'T2'} · ${s.slug ? esc(name(s.slug)) : '…'}</span>`;
+      shot.appendChild(m);
+    });
+  }
+  addEventListener('resize', drawMarks);
+
+  // ?d=slug,slug,slug&d2=... permite abrir direto uma defesa (usado pelo Claude e para compartilhar)
+  const qs = new URLSearchParams(location.search);
+  [['d', 0], ['d2', 1]].forEach(([k, t]) => { const v = qs.get(k); if (v) v.split(',').slice(0, 3).forEach((h, i) => { if (H[h]) slots[t * 3 + i] = { slug: h }; }); });
+
+  window.__e7 = { recognize, loadIcons, setImage, get slots() { return slots; } }; // usado nos testes
+  renderTeams(); renderDefs(); renderMissing();
+})();
+</script>
+</body>
+</html>
