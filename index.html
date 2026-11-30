@@ -4,181 +4,332 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Epic 7 GvG Meta</title>
+<meta name="theme-color" content="#0D1220">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
-/* Visual: preto profundo + vermelho, painéis de vidro fosco sobre esferas de luz vermelha desfocadas.
-   As cores de elemento (fogo, gelo, terra, luz, trevas) só aparecem como informação, no aro dos retratos. */
+/* Direção: estandarte de guerra à noite. Noite lápis, pergaminho, carmesim para ação, ouro para o melhor resultado.
+   Movimento segue as regras de design engineering do Emil Kowalski (github.com/emilkowalski/skills):
+   só transform/opacity, ease-out forte, nada de ease-in, hover só com ponteiro fino, reduced motion mantém só fades. */
 :root {
-  --night: #050507;                     /* fundo */
-  --night-2: rgba(28, 14, 18, 0.50);    /* vidro dos painéis */
-  --night-3: rgba(255, 255, 255, 0.06); /* vidro claro (hover, trilhos) */
-  --line: rgba(255, 255, 255, 0.10);
-  --accent: #ff2e48;
-  --accent-2: #ff6a4d;
-  --accent-hi: #ff8a98;
-  --ivory: #f5eff0;
-  --muted: #a8999c;
-  --win: #4fd18b;
-  --loss: #ffb347;                      /* alerta em âmbar, para não se confundir com o vermelho do tema */
+  --ink: #0D1220;                       /* fundo */
+  --ink-2: #141B2E;                     /* superfícies */
+  --ink-3: #1C2540;                     /* hover, trilhos */
+  --line: rgba(237, 229, 211, 0.10);
+  --line-2: rgba(237, 229, 211, 0.18);
+  --vellum: #EDE5D3;                    /* texto */
+  --slate: #8B93A9;                     /* texto de apoio */
+  --crimson: #D2304A;                   /* ação */
+  --crimson-hi: #E5546A;
+  --gold: #D8B46A;                      /* melhor resultado, próximo passo */
+  --gold-dim: rgba(216, 180, 106, 0.38);
+  --ember: #E8875A;                     /* alerta */
   --fire: #ff6a4d; --ice: #5aa6e8; --earth: #7cc46a; --light: #f0d36a; --dark: #b06ce0;
-  --glass-blur: 18px;
-  --display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --body: "Figtree", "Segoe UI", system-ui, sans-serif;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
-body { background: var(--night); color: var(--ivory); font: 15px/1.5 var(--body); min-height: 100vh; position: relative; overflow-x: hidden; }
-/* esferas de luz atrás do vidro */
-body::before, body::after { content: ""; position: fixed; z-index: -1; border-radius: 50%; filter: blur(90px); pointer-events: none; }
-body::before { width: 620px; height: 620px; top: -220px; right: -160px; background: radial-gradient(circle, rgba(255,46,72,.55), rgba(255,46,72,0) 70%); }
-body::after { width: 520px; height: 520px; bottom: -200px; left: -180px; background: radial-gradient(circle, rgba(170,20,40,.45), rgba(170,20,40,0) 70%); }
-.drop, .team, .slot, dialog, .pair, .defrow, .notice, .sim, .chip, .shot-bar, header.top, input[type=search], .btn.ghost {
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%); backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+html { -webkit-text-size-adjust: 100%; }
+body {
+  color: var(--vellum); font: 15px/1.55 var(--body); min-height: 100vh; overflow-x: hidden;
+  background:
+    radial-gradient(1100px 520px at 70% -120px, rgba(52, 72, 132, .45), transparent 70%),
+    radial-gradient(800px 500px at -10% 110%, rgba(210, 48, 74, .10), transparent 70%),
+    var(--ink);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
 }
-.team, .pair, .defrow, .drop { box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 10px 30px rgba(0,0,0,.35); }
-a { color: var(--accent-hi); }
-button { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
-.wrap { max-width: 1180px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
-h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.01em; margin: 0; text-wrap: balance; }
-
-header.top { border-bottom: 1px solid var(--line); background: rgba(10,6,8,.45); }
-.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding-block: 16px 0; }
-.brand h1 { font-size: 28px; color: var(--ivory); }
-.brand p { margin: 0; color: var(--muted); font-size: 13px; }
-.stamp { margin-left: auto; color: var(--muted); font-size: 13px; text-align: right; }
-.stamp b { color: var(--ivory); font-weight: 600; }
-nav.tabs { flex-basis: 100%; display: flex; gap: 2px; overflow-x: auto; }
-nav.tabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); padding: 12px 14px; cursor: pointer; font-weight: 600; white-space: nowrap; }
-nav.tabs button[aria-selected="true"] { color: var(--accent-hi); border-color: var(--accent); }
-main { padding-block: 22px 60px; }
+/* grão de papel: estático, dá textura ao fundo liso */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+a { color: var(--vellum); text-decoration-color: var(--gold-dim); text-underline-offset: 3px; }
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+::selection { background: var(--crimson); color: #fff; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; line-height: 1.1; font-variant-numeric: lining-nums; }
 [hidden] { display: none !important; }
 
-/* O print: o centro do app */
-.scan { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 20px; align-items: start; }
-@media (max-width: 880px) { .scan { grid-template-columns: 1fr; } }
-.drop { position: relative; border: 1px solid rgba(255,46,72,.45); border-radius: 16px; background: var(--night-2); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 0 40px rgba(255,46,72,.12), 0 10px 30px rgba(0,0,0,.4); min-height: 320px; display: grid; place-items: center; overflow: hidden; }
-.drop.over { border-color: var(--accent-hi); background: var(--night-3); }
-.drop-empty { text-align: center; padding: 40px 24px; max-width: 440px; }
-.drop-empty h2 { font-size: 26px; color: var(--accent-hi); margin-bottom: 8px; }
-.drop-empty p { color: var(--muted); margin: 0 0 18px; }
-.kbd { display: inline-block; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; font-size: 13px; color: var(--ivory); }
-.btn { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border: 0; border-radius: 999px; padding: 10px 16px; font-weight: 700; cursor: pointer; }
-.btn:hover { filter: brightness(1.12); box-shadow: 0 0 22px rgba(255,46,72,.45); }
-.btn.ghost { background: transparent; color: var(--ivory); border: 1px solid var(--line); font-weight: 600; }
-.btn.ghost:hover { border-color: var(--accent); }
-.btn.small { padding: 6px 10px; font-size: 13px; }
+/* ---------- cabeçalho ---------- */
+header.top {
+  position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line);
+  background: rgba(13, 18, 32, .72); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+}
+.top .wrap { display: flex; align-items: center; gap: 8px 28px; min-height: 60px; }
+.brand { display: flex; align-items: baseline; gap: 10px; flex: none; }
+.brand h1 { font-size: 25px; font-weight: 700; letter-spacing: -.01em; }
+.brand h1 span { color: var(--gold); }
+nav.tabs { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; align-self: stretch; }
+nav.tabs::-webkit-scrollbar { display: none; }
+nav.tabs button { background: none; border: 0; color: var(--slate); padding: 0 12px; cursor: pointer; font-weight: 500; white-space: nowrap; transition: color 150ms ease; }
+nav.tabs button[aria-selected="true"] { color: var(--vellum); }
+.tab-ind { position: absolute; left: 0; bottom: -1px; width: 1px; height: 2px; background: var(--gold); transform-origin: left; pointer-events: none; }
+.tab-ind.ready { transition: transform 260ms var(--ease-in-out); }
+.stamp { margin-left: auto; color: var(--slate); font-size: 12.5px; text-align: right; line-height: 1.35; flex: none; }
+.stamp b { color: var(--vellum); font-weight: 600; }
+@media (max-width: 760px) {
+  .top .wrap { flex-wrap: wrap; padding-top: 12px; }
+  .stamp { font-size: 12px; }
+  nav.tabs { flex-basis: 100%; order: 3; margin-inline: -12px; min-height: 44px; }
+}
+main { padding-block: 28px 72px; }
+
+/* ---------- botões ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--crimson); color: #fff; border: 0; border-radius: 999px; padding: 12px 22px; font-weight: 600; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 8px 24px -8px rgba(210,48,74,.7);
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn:active { transform: scale(.97); }
+.btn.ghost { background: transparent; color: var(--vellum); border: 1px solid var(--line-2); box-shadow: none; font-weight: 500; }
+.btn.small { padding: 7px 14px; font-size: 13px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--crimson-hi); }
+  .btn.ghost:hover { background: rgba(237,229,211,.06); border-color: var(--gold-dim); }
+  nav.tabs button:hover { color: var(--vellum); }
+}
+.kbd { display: inline-block; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; padding: 0 6px; font-size: 13px; line-height: 1.5; color: var(--vellum); background: rgba(237,229,211,.04); }
+
+/* ---------- o print: a abertura ---------- */
+.scan { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .scan { grid-template-columns: minmax(0, 1fr); } }
+.scan > * { min-width: 0; }
+.drop {
+  position: relative; border: 1px solid var(--line); border-radius: 20px; background: var(--ink-2); overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(237,229,211,.06), 0 30px 60px -30px rgba(0,0,0,.6);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.drop.over { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold), 0 0 60px -10px rgba(216,180,106,.35); }
+.drop-empty { position: relative; min-height: 460px; display: flex; align-items: flex-end; }
+.hero-copy { position: relative; z-index: 2; padding: 44px; max-width: 500px; }
+.hero-copy h2 { font-size: clamp(44px, 5.4vw, 74px); line-height: .98; letter-spacing: -.02em; font-weight: 600; margin-bottom: 18px; }
+.hero-copy p { color: var(--slate); margin: 0 0 24px; max-width: 38ch; }
+.hero-copy .proof { font-size: 13px; margin: 18px 0 0; }
+.hero-copy .proof b { color: var(--vellum); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* mosaico de retratos do meta, deslizando devagar (movimento constante = linear) */
+.wall {
+  position: absolute; inset: -40px 0 -40px 50%; display: flex; gap: 14px; justify-content: flex-end; padding-right: 28px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 40%), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent 0%, #000 40%), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); mask-composite: intersect;
+  pointer-events: none;
+}
+.wall .col { flex: none; width: 76px; }
+.wall .col:nth-child(even) { margin-top: -46px; }
+.wall .track { display: flex; flex-direction: column; gap: 14px; animation: drift var(--d, 70s) linear infinite; animation-direction: var(--dir, normal); }
+.wall img { width: 76px; height: 76px; border-radius: 50%; border: 1.5px solid var(--line-2); opacity: .8; filter: saturate(.85); }
+.wall img.fire { border-color: color-mix(in srgb, var(--fire) 55%, transparent); } .wall img.ice { border-color: color-mix(in srgb, var(--ice) 55%, transparent); }
+.wall img.earth { border-color: color-mix(in srgb, var(--earth) 55%, transparent); } .wall img.light { border-color: color-mix(in srgb, var(--light) 55%, transparent); }
+.wall img.dark { border-color: color-mix(in srgb, var(--dark) 55%, transparent); }
+@keyframes drift { to { transform: translateY(-50%); } }
+@media (min-width: 641px) and (max-width: 1100px) { .wall .col:nth-child(-n+2) { display: none; } }
+@media (max-width: 640px) {
+  .drop-empty { min-height: 0; flex-direction: column; align-items: stretch; }
+  .wall { position: relative; inset: auto; height: 210px; margin: -20px 0 -60px; padding: 0; justify-content: center; gap: 10px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 45%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 45%, transparent); -webkit-mask-composite: source-over; mask-composite: add; }
+  .wall .col, .wall img { width: 58px; } .wall img { height: 58px; }
+  .wall .track { gap: 10px; }
+  .hero-copy { padding: 0 22px 26px; }
+}
+/* entrada da abertura: um só momento orquestrado */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > * { animation: rise 700ms var(--ease-out) both; }
+  .hero-copy > :nth-child(2) { animation-delay: 90ms; } .hero-copy > :nth-child(3) { animation-delay: 180ms; } .hero-copy > :nth-child(4) { animation-delay: 260ms; }
+  .wall { animation: fade 1200ms ease both 120ms; }
+}
+@media (prefers-reduced-motion: reduce) { .wall .track { animation: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+
 .shot { position: relative; width: 100%; line-height: 0; cursor: crosshair; touch-action: none; user-select: none; }
 .shot canvas { width: 100%; height: auto; display: block; }
-.mark { position: absolute; border: 2px solid var(--accent-hi); border-radius: 50%; box-shadow: 0 0 0 2px rgba(0,0,0,.6); pointer-events: none; }
-.mark span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 4px); background: rgba(8,4,6,.85); border: 1px solid var(--accent); border-radius: 3px; padding: 2px 6px; font: 600 11px/1.3 var(--body); white-space: nowrap; color: var(--ivory); }
-.mark.t2 { border-color: #ffffff; }
-.box { position: absolute; border: 2px dashed var(--accent-hi); pointer-events: none; }
-.shot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--night-2); line-height: 1.4; font-size: 13px; color: var(--muted); width: 100%; }
-.shot-bar .grow { flex: 1; min-width: 200px; }
-.shot-bar input[type=range] { width: 120px; accent-color: var(--accent); }
+.mark { position: absolute; border: 2px solid var(--gold); border-radius: 50%; box-shadow: 0 0 0 2px rgba(0,0,0,.55), 0 0 18px rgba(216,180,106,.35); pointer-events: none; }
+.mark span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 5px); background: rgba(13,18,32,.9); border: 1px solid var(--gold-dim); border-radius: 999px; padding: 2px 8px; font: 600 11px/1.4 var(--body); white-space: nowrap; color: var(--vellum); }
+.mark.t2 { border-color: var(--vellum); box-shadow: 0 0 0 2px rgba(0,0,0,.55); }
+.mark.t2 span { border-color: var(--line-2); }
+.box { position: absolute; border: 1.5px dashed var(--gold); border-radius: 6px; background: rgba(216,180,106,.08); pointer-events: none; }
+.shot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; border-top: 1px solid var(--line); line-height: 1.4; font-size: 13px; color: var(--slate); width: 100%; }
+.shot-bar .grow { flex: 1; min-width: 200px; color: var(--vellum); }
+.shot-bar label { display: inline-flex; align-items: center; gap: 8px; }
+.shot-bar input[type=range] { width: 120px; accent-color: var(--gold); }
 .drop-full { display: block; width: 100%; }
+@media (prefers-reduced-motion: no-preference) { .drop-full:not([hidden]) { animation: fade 300ms ease; } }
 
-/* Times inimigos */
-.side h2 { font-size: 20px; margin-bottom: 4px; }
-.side > p { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
-.team { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; margin-bottom: 12px; background: var(--night-2); }
-.team.active { border-color: var(--accent); }
-.team-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.team-head h3 { font-size: 16px; color: var(--accent-hi); }
-.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.slot { background: rgba(0,0,0,.30); border: 1px dashed var(--line); border-radius: 12px; padding: 6px 4px; text-align: center; cursor: pointer; min-height: 96px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; line-height: 1.2; }
-.slot.filled { border-style: solid; }
-.slot.next { border-color: var(--accent); }
-.slot .ph { color: var(--muted); margin-top: 22px; }
-.por { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--line); background: var(--night-3); flex: none; }
+/* ---------- defesa inimiga ---------- */
+.side h2 { font-size: 28px; margin-bottom: 6px; }
+.side > p { color: var(--slate); font-size: 13.5px; margin: 0 0 16px; }
+.team { border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px; margin-bottom: 12px; background: var(--ink-2); transition: border-color 200ms ease; }
+.team.active { border-color: var(--gold-dim); }
+.team-head { display: flex; align-items: center; justify-content: space-between; min-height: 30px; margin-bottom: 8px; }
+.team-head h3 { font-size: 21px; }
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.slot {
+  background: none; border: 0; border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; min-height: 104px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12.5px; line-height: 1.2; color: var(--vellum);
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+.slot:active { transform: scale(.97); }
+.slot .ring { width: 56px; height: 56px; border-radius: 50%; border: 1px dashed var(--line-2); flex: none; }
+.slot .ph { color: var(--slate); }
+.slot.next .ring { border: 1.5px solid var(--gold); box-shadow: 0 0 0 4px rgba(216,180,106,.10); }
+.slot.next .ph { color: var(--gold); }
+@media (hover: hover) and (pointer: fine) { .slot:hover { background: rgba(237,229,211,.05); } }
+.por { width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--line); background: var(--ink-3); flex: none; }
 .por.fire { border-color: var(--fire); } .por.ice { border-color: var(--ice); } .por.earth { border-color: var(--earth); } .por.light { border-color: var(--light); } .por.dark { border-color: var(--dark); }
 .por.s { width: 40px; height: 40px; }
+.por.m { width: 52px; height: 52px; }
 .por.xs { width: 30px; height: 30px; border-width: 1.5px; }
-.conf { color: var(--muted); font-size: 11px; }
-.conf.low { color: var(--loss); }
+.conf { color: var(--slate); font-size: 11px; }
+.conf.low { color: var(--ember); }
+.side-foot { display: flex; justify-content: flex-end; }
 
-/* Escolha de herói */
-dialog { background: rgba(20,10,14,.78); color: var(--ivory); border: 1px solid var(--accent); border-radius: 16px; width: min(560px, 94vw); padding: 0; }
-dialog::backdrop { background: rgba(0,0,0,.6); }
-.dlg-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
-.dlg-head h3 { font-size: 18px; margin-bottom: 10px; }
-.dlg-body { padding: 12px 16px; max-height: 60vh; overflow: auto; }
-.dlg-foot { padding: 10px 16px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
-input[type=search] { width: 100%; background: rgba(0,0,0,.35); border: 1px solid var(--line); color: var(--ivory); border-radius: 4px; padding: 9px 11px; font: inherit; }
-input[type=search]:focus { border-color: var(--accent); outline: none; }
-.cands { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-.pick { background: none; border: 1px solid transparent; border-radius: 12px; padding: 6px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; line-height: 1.2; text-align: center; }
-.pick:hover, .pick:focus-visible { border-color: var(--accent); background: var(--night-3); }
-.pick .pct { color: var(--accent-hi); font-weight: 600; }
-.sub { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+/* ---------- escolha de herói (modal: entra 220ms, sai 150ms, centrado) ---------- */
+dialog {
+  background: rgba(20, 27, 46, .92); color: var(--vellum); border: 1px solid var(--line-2); border-radius: 20px; width: min(580px, 94vw); padding: 0;
+  -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%);
+  box-shadow: 0 40px 80px -20px rgba(0,0,0,.7), inset 0 1px 0 rgba(237,229,211,.08);
+  opacity: 0; transform: scale(.96) translateY(6px);
+  transition: opacity 150ms ease-out, transform 150ms var(--ease-out), overlay 150ms allow-discrete, display 150ms allow-discrete;
+}
+dialog[open] { opacity: 1; transform: none; transition-duration: 220ms; }
+@starting-style { dialog[open] { opacity: 0; transform: scale(.96) translateY(6px); } }
+dialog::backdrop { background: rgba(5, 8, 16, .65); opacity: 0; transition: opacity 150ms ease-out, overlay 150ms allow-discrete, display 150ms allow-discrete; }
+dialog[open]::backdrop { opacity: 1; transition-duration: 220ms; }
+@starting-style { dialog[open]::backdrop { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { dialog { transition-property: opacity, overlay, display; } }
+.dlg-head { padding: 18px 18px 12px; border-bottom: 1px solid var(--line); }
+.dlg-head h3 { font-size: 24px; margin-bottom: 12px; }
+.dlg-body { padding: 14px 18px; max-height: 60vh; overflow: auto; overscroll-behavior: contain; }
+.dlg-foot { padding: 12px 18px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+input[type=search] { width: 100%; background: rgba(5,8,16,.45); border: 1px solid var(--line-2); color: var(--vellum); border-radius: 12px; padding: 10px 14px; font: 16px/1.3 var(--body); transition: border-color 150ms ease, box-shadow 150ms ease; }
+input[type=search]::placeholder { color: var(--slate); }
+input[type=search]:focus { border-color: var(--gold); outline: none; box-shadow: 0 0 0 3px rgba(216,180,106,.15); }
+.cands { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.pick { background: none; border: 1px solid transparent; border-radius: 14px; padding: 8px 2px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 11.5px; line-height: 1.2; text-align: center; transition: background-color 150ms ease, border-color 150ms ease, transform 160ms var(--ease-out); }
+.pick:active { transform: scale(.96); }
+.pick:focus-visible { border-color: var(--gold-dim); background: rgba(237,229,211,.05); }
+@media (hover: hover) and (pointer: fine) { .pick:hover { border-color: var(--gold-dim); background: rgba(237,229,211,.05); } }
+.pick .pct { color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sub { font-size: 13px; color: var(--slate); margin: 0 0 10px; }
 
-/* Resultados */
-.results { margin-top: 28px; display: grid; gap: 28px; }
-.res h2 { font-size: 24px; color: var(--accent-hi); }
-.res-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 12px; }
+/* ---------- resultados ---------- */
+.results { margin-top: 48px; display: grid; gap: 48px; }
+.results:empty { display: none; }
+.res h2 { font-size: clamp(28px, 3.2vw, 38px); letter-spacing: -.015em; }
+.res-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .trio { display: inline-flex; gap: 4px; }
-.facts { color: var(--muted); font-size: 13px; }
-.facts b { color: var(--ivory); font-weight: 600; }
-.notice { border-left: 3px solid var(--accent); background: var(--night-2); padding: 10px 14px; border-radius: 0 6px 6px 0; color: var(--ivory); font-size: 14px; margin: 0 0 12px; }
-.notice.warn { border-color: var(--loss); }
+.facts { color: var(--slate); font-size: 13px; }
+.facts b { color: var(--vellum); font-weight: 600; font-variant-numeric: tabular-nums; }
+.notice { border: 1px solid var(--line); border-left: 2px solid var(--gold); background: var(--ink-2); padding: 12px 16px; border-radius: 4px 12px 12px 4px; color: var(--vellum); font-size: 14px; margin: 0 0 14px; }
+.notice.warn { border-left-color: var(--ember); }
 table.ct { width: 100%; border-collapse: collapse; }
-table.ct th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12.5px; padding: 6px 8px; border-bottom: 1px solid var(--line); }
-table.ct td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: middle; }
-table.ct tr.best td { background: rgba(255,46,72,.10); }
-.names { font-size: 13px; color: var(--ivory); }
-.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wr { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
-.bar { width: 90px; height: 6px; background: var(--night-3); border-radius: 3px; overflow: hidden; }
-.bar i { display: block; height: 100%; background: var(--win); }
-.wr b { font-weight: 700; min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; }
-.miss { color: var(--loss); font-size: 12px; }
-@media (max-width: 640px) { .hide-sm { display: none; } .bar { width: 50px; } .names { font-size: 12px; } }
-.pairs { display: grid; gap: 10px; }
-.pair { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: center; border: 1px solid var(--line); background: var(--night-2); border-radius: 12px; padding: 10px 12px; }
-.pair.first { border-color: var(--accent); }
-@media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
-.pair .lbl { font-size: 12px; color: var(--muted); }
-.similar { display: grid; gap: 6px; }
-.sim { display: flex; align-items: center; gap: 12px; background: none; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: left; cursor: pointer; }
-.sim:hover { border-color: var(--accent); }
+table.ct th { text-align: left; font-weight: 500; color: var(--slate); font-size: 12.5px; padding: 6px 10px 10px; }
+table.ct td { padding: 10px; border-top: 1px solid var(--line); vertical-align: middle; }
+table.ct tr.best { background: linear-gradient(90deg, rgba(216,180,106,.11), rgba(216,180,106,0) 75%); }
+table.ct tr.best td:first-child { box-shadow: inset 2px 0 0 var(--gold); }
+.team-cell { display: flex; align-items: center; gap: 12px; }
+.names { font-size: 13.5px; color: var(--vellum); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--slate); }
+.wr { display: flex; align-items: center; gap: 12px; justify-content: flex-end; }
+.wr b { font-weight: 600; font-size: 17px; min-width: 62px; text-align: right; font-variant-numeric: tabular-nums; }
+tr.best .wr b { color: var(--gold); }
+/* confiança: quantas batalhas sustentam o número */
+.rel { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.rel i { width: 3px; border-radius: 1px; background: var(--line-2); }
+.rel i:nth-child(1) { height: 6px; } .rel i:nth-child(2) { height: 10px; } .rel i:nth-child(3) { height: 14px; }
+.rel.r1 i:nth-child(1) { background: var(--ember); }
+.rel.r2 i:nth-child(-n+2), .rel.r3 i { background: var(--vellum); }
+.miss { color: var(--ember); font-size: 12px; }
+@media (max-width: 640px) { .hide-sm { display: none; } .names { font-size: 12px; } table.ct td { padding: 10px 6px; } }
+.legend { display: flex; align-items: center; gap: 8px; color: var(--slate); font-size: 12px; margin: 10px 0 0; }
 
-/* Lista de defesas */
-.deflist { display: grid; gap: 8px; }
-.defrow { display: grid; grid-template-columns: 34px auto 1fr auto; gap: 14px; align-items: center; border: 1px solid var(--line); background: var(--night-2); border-radius: 12px; padding: 8px 12px; cursor: pointer; text-align: left; }
-.defrow:hover { border-color: var(--accent); }
-.defrow .rk { font-family: var(--display); color: var(--accent); font-size: 18px; text-align: center; }
-@media (max-width: 640px) { .defrow { grid-template-columns: 28px 1fr auto; } .defrow .names { display: none; } }
-.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+/* melhor dupla para a torre: o destaque */
+.pairs { display: grid; gap: 10px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px; align-items: center; border: 1px solid var(--line); background: var(--ink-2); border-radius: 16px; padding: 14px 18px; }
+.pair .lbl { font-size: 12px; color: var(--slate); margin-bottom: 6px; }
+.pair .side-team { display: flex; align-items: center; gap: 12px; }
+.pair .odds { text-align: right; }
+.pair .odds b { display: block; font: 600 26px/1 var(--display); color: var(--vellum); font-variant-numeric: lining-nums tabular-nums; }
+.pair .odds span { font-size: 12px; color: var(--slate); }
+.pair.first {
+  grid-template-columns: 1fr 1fr minmax(180px, auto); padding: 26px 28px; border-color: var(--gold-dim);
+  background: radial-gradient(600px 220px at 100% 0%, rgba(216,180,106,.12), transparent 70%), var(--ink-2);
+}
+.pair.first .odds b { font-size: clamp(52px, 6vw, 76px); color: var(--gold); letter-spacing: -.02em; }
+.pair.first .odds span { font-size: 13px; }
+.pair .odds .rk { display: inline; font: 600 16px/1 var(--display); font-variant-numeric: lining-nums; color: var(--slate); margin-right: 4px; }
+@media (max-width: 720px) {
+  .pair, .pair.first { grid-template-columns: 1fr; }
+  .pair .odds { text-align: left; }
+  .pair.first { padding: 20px; }
+}
+
+.similar { display: grid; gap: 6px; margin-bottom: 16px; }
+.sim { display: flex; align-items: center; gap: 12px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; transition: border-color 150ms ease, transform 160ms var(--ease-out); }
+.sim:active { transform: scale(.99); }
+@media (hover: hover) and (pointer: fine) { .sim:hover { border-color: var(--gold-dim); } }
+
+/* ---------- defesas do meta ---------- */
+.page-head { margin-bottom: 22px; max-width: 70ch; }
+.page-head h2 { font-size: clamp(34px, 4vw, 48px); letter-spacing: -.02em; margin-bottom: 8px; }
+.page-head p { color: var(--slate); margin: 0; }
+.deflist { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.defrow {
+  display: grid; grid-template-columns: 44px auto 1fr auto; gap: 16px; align-items: center; border: 0; border-bottom: 1px solid var(--line);
+  background: none; padding: 12px 10px; cursor: pointer; text-align: left; transition: background-color 150ms ease;
+}
+.defrow:active { background: rgba(237,229,211,.06); }
+@media (hover: hover) and (pointer: fine) { .defrow:hover { background: rgba(237,229,211,.04); } }
+.defrow .rk { font: 600 26px/1 var(--display); color: var(--slate); text-align: center; font-variant-numeric: lining-nums; }
+.defrow:nth-child(-n+3) .rk { color: var(--gold); }
+@media (max-width: 640px) { .defrow { grid-template-columns: 30px 1fr auto; gap: 12px; } .defrow .names { display: none; } .defrow .rk { font-size: 21px; } }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin-bottom: 18px; }
 .toolbar input[type=search] { max-width: 340px; }
-.howto { max-width: 70ch; color: var(--ivory); }
-.howto h2 { font-size: 22px; color: var(--accent-hi); margin: 24px 0 8px; }
-.howto li { margin-bottom: 6px; }
-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; padding-block: 18px 30px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--night-3); border: 1px solid var(--line); border-radius: 20px; padding: 2px 8px 2px 2px; font-size: 12.5px; cursor: pointer; }
-.chip:hover { border-color: var(--loss); }
-@media (prefers-reduced-motion: no-preference) { .mark { animation: pop .25s ease-out; } @keyframes pop { from { transform: scale(1.4); opacity: 0; } } }
+.toolbar label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.toolbar input[type=checkbox] { accent-color: var(--gold); width: 16px; height: 16px; }
+
+/* ---------- textos ---------- */
+.howto { max-width: 66ch; color: var(--vellum); }
+.howto h2 { font-size: clamp(30px, 3.4vw, 40px); letter-spacing: -.015em; margin: 40px 0 12px; }
+.howto h2:first-child { margin-top: 0; }
+.howto p { color: var(--slate); }
+.howto ol { padding: 0; margin: 0; list-style: none; counter-reset: step; }
+.howto ol li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.howto ol li::before { content: counter(step); font: 600 26px/1 var(--display); font-variant-numeric: lining-nums; color: var(--gold); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; background: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px 3px 3px; font-size: 13px; cursor: pointer; transition: border-color 150ms ease, transform 160ms var(--ease-out); }
+.chip:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .chip:hover { border-color: var(--ember); } }
+.chip .x { color: var(--slate); }
+
+footer { border-top: 1px solid var(--line); color: var(--slate); font-size: 12.5px; padding-block: 22px 34px; }
+footer a { color: var(--slate); }
+@media (hover: hover) and (pointer: fine) { footer a:hover { color: var(--vellum); } }
+
+@media (prefers-reduced-motion: no-preference) { .mark { animation: pop 300ms var(--ease-out); } @keyframes pop { from { transform: scale(1.18); opacity: 0; } } }
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="brand">
-      <h1>Epic 7 GvG Meta</h1>
-      <p>Mande o print da defesa inimiga e veja quais times têm mais chances de vencer na Guerra de Guildas.</p>
-    </div>
-    <div class="stamp" id="stamp"></div>
-    <nav class="tabs" role="tablist">
+    <div class="brand"><h1>Epic 7 <span>GvG</span> Meta</h1></div>
+    <nav class="tabs" role="tablist" aria-label="Seções">
       <button role="tab" aria-selected="true" data-tab="counter">Contra-atacar</button>
       <button role="tab" aria-selected="false" data-tab="meta">Defesas do meta</button>
       <button role="tab" aria-selected="false" data-tab="roster">Meus heróis</button>
       <button role="tab" aria-selected="false" data-tab="help">Como usar</button>
+      <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
     </nav>
+    <div class="stamp" id="stamp"></div>
   </div>
 </header>
 
@@ -189,9 +340,13 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
       <div>
         <div class="drop" id="drop">
           <div class="drop-empty" id="dropEmpty">
-            <h2>Cole o print da defesa inimiga</h2>
-            <p>Pressione <span class="kbd">Ctrl</span> + <span class="kbd">V</span> com o print copiado, arraste a imagem para cá ou escolha o arquivo. Depois toque no rosto de cada herói inimigo e o app reconhece quem é.</p>
-            <button class="btn" id="pickFile">Escolher imagem</button>
+            <div class="wall" id="wall" aria-hidden="true"></div>
+            <div class="hero-copy">
+              <h2>Qual defesa vai cair hoje?</h2>
+              <p>Cole o print da torre inimiga com <span class="kbd">Ctrl</span> + <span class="kbd">V</span>, arraste a imagem para cá ou escolha o arquivo. Depois toque no rosto de cada herói e o app reconhece quem é.</p>
+              <button class="btn" id="pickFile">Escolher imagem</button>
+              <p class="proof" id="proof"></p>
+            </div>
             <input type="file" id="file" accept="image/*" hidden>
           </div>
           <div class="drop-full" id="dropFull" hidden>
@@ -209,14 +364,18 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
         <h2>Defesa inimiga</h2>
         <p>Cada torre da GvG tem dois times. Toque num espaço para trocar o herói ou escolher pelo nome.</p>
         <div id="teams"></div>
-        <button class="btn ghost small" id="clearAll">Limpar tudo</button>
+        <div class="side-foot"><button class="btn ghost small" id="clearAll">Limpar tudo</button></div>
       </aside>
     </div>
-    <div class="results" id="results"></div>
+    <div class="results" id="results" aria-live="polite"></div>
   </section>
 
   <!-- Defesas do meta -->
   <section id="tab-meta" hidden>
+    <div class="page-head">
+      <h2>Defesas do meta</h2>
+      <p>As defesas mais usadas pelas guildas do Top 50, da mais comum para a menos comum. Toque numa delas para ver os counters.</p>
+    </div>
     <div class="toolbar">
       <input type="search" id="defSearch" placeholder="Filtrar por herói (ex.: Frieren)">
       <label class="facts"><input type="checkbox" id="showAll"> Mostrar também as outras defesas observadas</label>
@@ -227,7 +386,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
   <!-- Meus heróis -->
   <section id="tab-roster" hidden>
     <div class="howto">
-      <h2 style="margin-top:0">Heróis que você não tem</h2>
+      <h2>Heróis que você não tem</h2>
       <p>Marque aqui os heróis que você não tem ou que não estão montados. Os times de ataque com eles ficam de fora das sugestões. Fica salvo neste navegador.</p>
     </div>
     <div class="toolbar"><button class="btn small" id="addMissing">Adicionar herói</button><button class="btn ghost small" id="clearMissing">Limpar lista</button></div>
@@ -237,16 +396,16 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
   <!-- Como usar -->
   <section id="tab-help" hidden>
     <div class="howto">
-      <h2 style="margin-top:0">Pelo print</h2>
+      <h2>Pelo print</h2>
       <ol>
-        <li>No jogo, toque na torre inimiga para abrir os dois times de defesa e tire um print.</li>
-        <li>Copie o print e cole aqui com <span class="kbd">Ctrl</span> + <span class="kbd">V</span> (no celular, use “Escolher imagem”).</li>
-        <li>No primeiro herói, arraste um quadrado em volta do retrato. Nos outros, basta tocar no rosto: o app usa o mesmo tamanho.</li>
-        <li>Os três primeiros toques vão para o Time 1 e os três seguintes para o Time 2. Se o app errar, toque no espaço e escolha entre os candidatos ou busque pelo nome.</li>
-        <li>Embaixo aparecem os times de ataque que mais vencem cada defesa e a melhor dupla de times para a torre inteira, sem repetir heróis.</li>
+        <li><span>No jogo, toque na torre inimiga para abrir os dois times de defesa e tire um print.</span></li>
+        <li><span>Copie o print e cole aqui com <span class="kbd">Ctrl</span> + <span class="kbd">V</span> (no celular, use “Escolher imagem”).</span></li>
+        <li><span>No primeiro herói, arraste um quadrado em volta do retrato. Nos outros, basta tocar no rosto: o app usa o mesmo tamanho.</span></li>
+        <li><span>Os três primeiros toques vão para o Time 1 e os três seguintes para o Time 2. Se o app errar, toque no espaço e escolha entre os candidatos ou busque pelo nome.</span></li>
+        <li><span>Embaixo aparecem os times de ataque que mais vencem cada defesa e a melhor dupla de times para a torre inteira, sem repetir heróis.</span></li>
       </ol>
       <h2>De onde vêm os números</h2>
-      <p>Batalhas reais das guildas do Top 50 da Guerra de Guildas, compiladas pelo <a href="https://e7gw.xyz" target="_blank" rel="noopener">E7GW</a>. A taxa de vitória é a dos atacantes; “segura” é quanto a defesa resiste. O antigo <a href="https://fribbels.github.io/e7/gw-meta.html" target="_blank" rel="noopener">GW Meta Tracker do Fribbels</a> fazia o mesmo, mas parou de ser atualizado. Times com poucas batalhas pesam menos na ordem das sugestões.</p>
+      <p>Batalhas reais das guildas do Top 50 da Guerra de Guildas, compiladas pelo <a href="https://e7gw.xyz" target="_blank" rel="noopener">E7GW</a>. A taxa de vitória é a dos atacantes; “segura” é quanto a defesa resiste. O antigo <a href="https://fribbels.github.io/e7/gw-meta.html" target="_blank" rel="noopener">GW Meta Tracker do Fribbels</a> fazia o mesmo, mas parou de ser atualizado. Times com poucas batalhas pesam menos na ordem das sugestões, e as três barrinhas ao lado de cada taxa mostram quanto ela é confiável.</p>
     </div>
   </section>
 </main>
@@ -281,17 +440,41 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
   // 6 espaços: 0-2 Time 1, 3-5 Time 2. Cada um: {slug, cands:[{slug,score}], mark:{x,y,s}} ou null
   let slots = Array(6).fill(null);
 
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
   $('#stamp').innerHTML = `Relatório do Top 50: <b>${esc(D.source.report || '—')}</b><br>Atualizado em ${new Date(D.generated).toLocaleDateString('pt-BR')}`;
+  $('#proof').innerHTML = `Baseado em <b>${fmt(D.defenses.reduce((a, d) => a + d.b, 0))}</b> batalhas reais das guildas do Top 50.`;
+
+  // mosaico da abertura: heróis das defesas do meta e de seus counters
+  (function buildWall() {
+    const seen = new Set();
+    D.defenses.filter(d => d.top).forEach(d => [d.h, ...(d.c || []).slice(0, 2).map(c => c.h)].flat().forEach(h => { if (H[h]) seen.add(h); }));
+    const pool = [...seen].slice(0, 42), cols = 6, per = Math.ceil(pool.length / cols);
+    const speeds = [74, 92, 66, 84, 98, 70];
+    $('#wall').innerHTML = Array.from({ length: cols }, (_, i) => {
+      const c = pool.slice(i * per, i * per + per);
+      return `<div class="col"><div class="track" style="--d:${speeds[i]}s;--dir:${i % 2 ? 'reverse' : 'normal'}">${[...c, ...c].map(h => `<img src="${img(h)}" alt="" class="${(H[h] || {}).el || ''}" decoding="async">`).join('')}</div></div>`;
+    }).join('');
+  })();
 
   // ---------- abas ----------
   document.querySelectorAll('nav.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   function showTab(t) {
     document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
     document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + t);
+    moveInd();
   }
+  // indicador da aba desliza entre as abas (transform apenas)
+  function moveInd() {
+    const b = $('nav.tabs button[aria-selected="true"]'); if (!b) return;
+    $('#tabInd').style.transform = `translateX(${b.offsetLeft + 12}px) scaleX(${b.offsetWidth - 24})`;
+  }
+  addEventListener('resize', moveInd);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { moveInd(); requestAnimationFrame(() => $('#tabInd').classList.add('ready')); });
 
   // ---------- times inimigos ----------
   function nextEmpty() { return slots.findIndex(s => !s || !s.slug); }
+  let shown = Array(6).fill(null); // o que cada espaço mostrava, para animar só o que mudou
   function renderTeams() {
     const n = nextEmpty();
     $('#teams').innerHTML = [0, 1].map(t => `
@@ -299,12 +482,21 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
         <div class="team-head"><h3>Time ${t + 1}</h3>${slots.slice(t * 3, t * 3 + 3).some(Boolean) ? `<button class="btn ghost small" data-clear="${t}">Limpar</button>` : ''}</div>
         <div class="slots">${[0, 1, 2].map(i => {
           const k = t * 3 + i, s = slots[k];
-          if (!s || !s.slug) return `<button class="slot ${k === n ? 'next' : ''}" data-slot="${k}"><span class="ph">${k === n ? 'Próximo' : 'Vazio'}</span></button>`;
+          if (!s || !s.slug) return `<button class="slot ${k === n ? 'next' : ''}" data-slot="${k}" aria-label="Time ${t + 1}, herói ${i + 1}: vazio"><span class="ring"></span><span class="ph">${k === n ? 'Próximo' : 'Herói ' + (i + 1)}</span></button>`;
           const top = s.cands && s.cands[0];
           const low = s.cands && s.cands.length > 1 && (s.cands[0].score - s.cands[1].score < 0.03 || s.cands[0].score < 0.6);
-          return `<button class="slot filled" data-slot="${k}">${por(s.slug, 's')}<span>${esc(name(s.slug))}</span>${top ? `<span class="conf ${low ? 'low' : ''}">${low ? 'Confira' : 'Reconhecido'}</span>` : ''}</button>`;
+          return `<button class="slot filled" data-slot="${k}">${por(s.slug)}<span>${esc(name(s.slug))}</span>${top ? `<span class="conf ${low ? 'low' : ''}">${low ? 'Confira' : 'Reconhecido'}</span>` : ''}</button>`;
         }).join('')}</div>
       </div>`).join('');
+    // retrato recém-reconhecido entra com um leve assentar (260ms, ease-out)
+    slots.forEach((s, k) => {
+      const slug = s && s.slug;
+      if (slug && slug !== shown[k]) {
+        const el = $(`[data-slot="${k}"] .por`, $('#teams'));
+        if (el) el.animate(reduce.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: EASE });
+      }
+      shown[k] = slug || null;
+    });
     drawMarks();
     renderResults();
   }
@@ -365,13 +557,16 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
     return { exact: null, similar, list };
   }
   function usable(c) { return !c.h.some(h => missing.has(h)); }
+  // confiança pelo nº de batalhas: 3 barrinhas (≥200), 2 (≥50), 1 (menos)
+  const REL = ['', 'Poucas batalhas: menos confiável', 'Confiabilidade média', 'Muitas batalhas: confiável'];
+  function rel(b) { const n = b >= 200 ? 3 : b >= 50 ? 2 : 1; return `<span class="rel r${n}" title="${REL[n]} (${fmt(b)} batalhas)" aria-label="${REL[n]}"><i></i><i></i><i></i></span>`; }
   function teamTable(list, max = 10) {
     const rows = list.slice().sort((a, b) => b.lb - a.lb).slice(0, max);
     if (!rows.length) return '<p class="notice warn">Nenhum time de ataque registrado contra esta defesa.</p>';
     return `<table class="ct"><thead><tr><th>Time de ataque</th><th class="num hide-sm">Batalhas</th><th class="num">Vitórias</th></tr></thead><tbody>${rows.map((c, i) => {
       const lack = c.h.filter(h => missing.has(h));
-      return `<tr class="${i === 0 && !lack.length ? 'best' : ''}"><td><div style="display:flex;align-items:center;gap:10px"><span class="trio">${c.h.map(h => por(h, 's')).join('')}</span><span class="names hide-sm">${c.h.map(name).map(esc).join(' / ')}${lack.length ? `<br><span class="miss">Você não tem: ${lack.map(name).map(esc).join(', ')}</span>` : ''}</span></div></td><td class="num hide-sm">${fmt(c.b)}</td><td><div class="wr"><span class="bar"><i style="width:${c.wr}%"></i></span><b>${pct(c.wr)}</b></div></td></tr>`;
-    }).join('')}</tbody></table>`;
+      return `<tr class="${i === 0 && !lack.length ? 'best' : ''}"><td><div class="team-cell"><span class="trio">${c.h.map(h => por(h, 's')).join('')}</span><span class="names hide-sm">${c.h.map(name).map(esc).join(' / ')}${lack.length ? `<br><span class="miss">Você não tem: ${lack.map(name).map(esc).join(', ')}</span>` : ''}</span></div></td><td class="num hide-sm">${fmt(c.b)}</td><td><div class="wr">${rel(c.b)}<b>${pct(c.wr)}</b></div></td></tr>`;
+    }).join('')}</tbody></table><p class="legend">${rel(999)} Barrinhas: quanto mais cheias, mais batalhas sustentam a taxa.</p>`;
   }
   function renderResults() {
     const teams = [0, 1].map(t => slots.slice(t * 3, t * 3 + 3).map(s => s && s.slug).filter(Boolean));
@@ -388,7 +583,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
         if (d.trap) body += `<p class="notice warn">Atenção: o E7GW marca esta defesa como armadilha (${esc(d.trap)}).</p>`;
       } else {
         body += `<p class="notice">Essa defesa exata não está nos dados. Abaixo, os ataques que venceram defesas parecidas (com 2 destes 3 heróis).</p>`;
-        if (r.similar.length) body += `<div class="similar" style="margin-bottom:14px">${r.similar.slice(0, 4).map(x => `<button class="sim" data-load="${x.h.join(',')}" data-team="${i}"><span class="trio">${x.h.map(h => por(h, 'xs')).join('')}</span><span class="names">${x.h.map(name).map(esc).join(' / ')}</span><span class="facts" style="margin-left:auto">${fmt(x.b)} batalhas</span></button>`).join('')}</div>`;
+        if (r.similar.length) body += `<div class="similar">${r.similar.slice(0, 4).map(x => `<button class="sim" data-load="${x.h.join(',')}" data-team="${i}"><span class="trio">${x.h.map(h => por(h, 'xs')).join('')}</span><span class="names">${x.h.map(name).map(esc).join(' / ')}</span><span class="facts" style="margin-left:auto">${fmt(x.b)} batalhas</span></button>`).join('')}</div>`;
       }
       const all = r.list, ok = all.filter(usable);
       body += teamTable(missing.size ? ok.concat(all.filter(c => !usable(c))).slice(0, ok.length + 2) : all);
@@ -397,14 +592,25 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
     if (res[0] && res[1]) out.unshift(pairSection(res[0].list.filter(usable), res[1].list.filter(usable)));
     if (!out.length && slots.some(Boolean)) out.push('<p class="notice">Complete os três heróis de um time para ver os counters.</p>');
     $('#results').innerHTML = out.join('');
+    // um só momento orquestrado: quando a defesa muda, os resultados chegam em sequência
+    const sig = teams.map(t => t.length === 3 ? key(t) : '').join('/');
+    if (sig !== lastSig && res.some(Boolean)) reveal();
+    lastSig = sig;
+  }
+  let lastSig = '';
+  function reveal() {
+    const els = [...$('#results').querySelectorAll('.res-head, .pair, .notice, .similar, tbody tr, .legend')];
+    els.forEach((el, i) => el.animate(
+      reduce.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }],
+      { duration: reduce.matches ? 200 : 480, delay: reduce.matches ? 0 : Math.min(i, 14) * 38, easing: EASE, fill: 'backwards' }));
   }
   function pairSection(a, b) {
     const pairs = [];
     a.forEach(x => b.forEach(y => { if (!x.h.some(h => y.h.includes(h))) pairs.push({ x, y, s: x.lb * y.lb }); }));
     pairs.sort((p, q) => q.s - p.s);
     const top = pairs.slice(0, 3);
-    const side = (c, n) => `<div><div class="lbl">Contra o Time ${n}</div><div style="display:flex;align-items:center;gap:8px"><span class="trio">${c.h.map(h => por(h, 's')).join('')}</span><span class="facts"><b>${pct(c.wr)}</b><br>${fmt(c.b)} bat.</span></div></div>`;
-    return `<section class="res"><div class="res-head"><h2>Melhor ataque para a torre inteira</h2><span class="facts">Dois times sem heróis repetidos</span></div>${top.length ? `<div class="pairs">${top.map((p, i) => `<div class="pair ${i ? '' : 'first'}">${side(p.x, 1)}${side(p.y, 2)}<div class="facts" style="text-align:right">Chance de vencer as duas<br><b style="font-size:16px">${pct(100 * p.x.wr / 100 * p.y.wr / 100)}</b></div></div>`).join('')}</div>` : '<p class="notice warn">Não há dupla sem heróis repetidos nos dados. Veja os times separados abaixo.</p>'}</section>`;
+    const side = (c, n, big) => `<div><div class="lbl">Contra o Time ${n}</div><div class="side-team"><span class="trio">${c.h.map(h => por(h, big ? 'm' : 's')).join('')}</span><span class="facts"><b>${pct(c.wr)}</b> ${rel(c.b)}<br>${fmt(c.b)} batalhas</span></div></div>`;
+    return `<section class="res"><div class="res-head"><h2>Melhor ataque para a torre inteira</h2><span class="facts">Dois times sem heróis repetidos</span></div>${top.length ? `<div class="pairs">${top.map((p, i) => `<div class="pair ${i ? '' : 'first'}">${side(p.x, 1, !i)}${side(p.y, 2, !i)}<div class="odds"><b>${i ? `<span class="rk">${i + 1}º</span>` : ''}${pct(100 * p.x.wr / 100 * p.y.wr / 100)}</b><span>chance de vencer as duas</span></div></div>`).join('')}</div>` : '<p class="notice warn">Não há dupla sem heróis repetidos nos dados. Veja os times separados abaixo.</p>'}</section>`;
   }
   $('#results').addEventListener('click', e => {
     const b = e.target.closest('[data-load]');
@@ -437,7 +643,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5
 
   // ---------- meus heróis ----------
   function renderMissing() {
-    $('#missing').innerHTML = [...missing].sort((a, b) => name(a).localeCompare(name(b))).map(h => `<button class="chip" data-rm="${h}" title="Remover">${por(h, 'xs')}${esc(name(h))} ✕</button>`).join('') || '<p class="sub">Nenhum herói marcado. Todos os times aparecem nas sugestões.</p>';
+    $('#missing').innerHTML = [...missing].sort((a, b) => name(a).localeCompare(name(b))).map(h => `<button class="chip" data-rm="${h}" title="Remover">${por(h, 'xs')}${esc(name(h))} <span class="x" aria-hidden="true">✕</span></button>`).join('') || '<p class="sub">Nenhum herói marcado. Todos os times aparecem nas sugestões.</p>';
   }
   $('#addMissing').addEventListener('click', () => openPicker(null, { title: 'Herói que você não tem', onPick: (h) => { missing.add(h); store.set('e7-missing', [...missing]); renderMissing(); renderResults(); } }));
   $('#clearMissing').addEventListener('click', () => { missing.clear(); store.set('e7-missing', []); renderMissing(); renderResults(); });
